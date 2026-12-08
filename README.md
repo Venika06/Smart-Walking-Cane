@@ -1,1 +1,47 @@
-Smart Walking Cane — ME305: Mechatronic SystemsAn IoT-enabled, closed-loop assistive mechatronic device built around an ESP32 microcontroller to help visually impaired individuals navigate safely. Developed as a course project for ME305: Mechatronic Systems at the Department of Mechanical Engineering, NITK Surathkal.Key FeaturesNon-Contact Obstacle Detection: Uses an HC-SR04 ultrasonic rangefinder ($40\text{ kHz}$) mounted horizontally near the cane tip to detect obstacles within a $50\text{ cm}$ safety threshold.Multi-Modal User Alerts: Triggers three synchronized feedback channels simultaneously when an obstacle is detected ($d < 50\text{ cm}$):Auditory: Active piezo buzzer warning toneHaptic: Coin vibration motor tactile feedback on the handleVisual: Common-cathode RGB LED (Blue on boot $\rightarrow$ Green when path is clear $\rightarrow$ Red on obstacle alert)Offline Local Wi-Fi Telemetry (SmartCane-NITK): The ESP32 hosts a standalone 2.4 GHz SoftAP (SSID: SmartCane-NITK) serving a real-time web dashboard at http://192.168.4.1 with zero internet, router, or mobile data dependency.GPS Location Streaming: Integrates a Ublox NEO-6M GPS module over UART2 (9600 baud) to parse NMEA-0183 sentences and display satellite count, fix status, and coordinates on the dashboard.Regulated Li-ion Power Architecture: Powered by 2× 18650 Li-ion cells in series ($7.4\text{--}8.4\text{ V}$) in a bridged 4-slot L18650X4 holder, switched via an SPST rocker switch and stepped down to a stable $+5.0\text{ V}$ rail via an LM7805 linear voltage regulator.Hardware Architecture & Pin MappingSubsystemModule PinESP32 / Power ConnectionFunction2× 18650 Li-ion PackRed (+) / Black (−)SPST Switch $\rightarrow$ LM7805 IN / Common GND$7.4\text{--}8.4\text{ V}$ DC supply & shared groundLM7805 RegulatorIN / GND / OUTSwitched 2S Li-ion / Common GND / +5V BusSteps down $7.4\text{--}8.4\text{ V}$ to regulated $5.0\text{ V}$ESP32 Dev ModuleVIN (5V) / GNDLM7805 OUT (+5V) / Common GNDMain controller & Wi-Fi SoftAP hostHC-SR04 UltrasonicVCC / GND+5V Bus / Common GNDRegulated $5\text{ V}$ sensor powerHC-SR04 UltrasonicTRIG / ECHOGPIO 5 / GPIO 18Trigger pulse & round-trip echo captureNEO-6M GPS ModuleVCC / GND+5V Bus / Common GNDGPS receiver powerNEO-6M GPS ModuleTX / RXGPIO 16 (RX2) / GPIO 17 (TX2)UART2 serial telemetry (9600 baud)Active Piezo Buzzer+ / −GPIO 19 / Common GNDAuditory alert ($d < 50\text{ cm}$)Coin Vibration Motor+ / −GPIO 21 / Common GNDHaptic alert ($d < 50\text{ cm}$)RGB LED (Common Cathode)R / G / B / −GPIO 22 / 23 / 25 (via $220\,\Omega$) / GNDVisual status indicatorPower Safety Note: The 4-slot L18650X4 holder wires all four slots in series ($16.8\text{ V}$ max). Only 2 cells are installed, with a single jumper wire bridging the two empty slots to safely close the series circuit at $7.4\text{--}8.4\text{ V}$. Keep the SPST battery switch OFF whenever Micro-USB is connected.Repository ContentsSmart_Walking_Cane.ino — ESP32 firmware for ultrasonic distance measurement, multi-modal alert control, UART2 NMEA GPS parsing, and the SmartCane-NITK (192.168.4.1) local HTTP telemetry dashboard.Smart_Walking_Cane___ME305_Project.pdf — Complete ME305 course project report including methodology, pinouts, Bill of Materials (BOM), governing equations, circuit schematic, and experimental observations.How to Run & ConnectFlash Firmware: Open Smart_Walking_Cane.ino in the Arduino IDE (with the ESP32 board package installed), ensure the battery SPST switch is OFF, connect the ESP32 via Micro-USB, and upload the sketch.Power On: Unplug the USB cable and flip the SPST rocker switch ON. The RGB LED will briefly flash Blue on boot and settle on steady Green (Clear).Connect to Dashboard: On a smartphone or laptop, connect to the Wi-Fi network SmartCane-NITK (if prompted that there is no internet connection, select Stay Connected and disable mobile data if needed).View Live Telemetry: Open a browser and navigate to http://192.168.4.1 to monitor real-time obstacle distance, Clear / ALERT state, GPS UART2 status, and activity logs.Project Team (NITK Surathkal)S.NoStudent NameRoll Number1T Venika Chowdary241ME2582Thrisha241ME2183Vathsala V241ME2644Shreeya241ME2535Sripurna241ME256Department of Mechanical Engineering, National Institute of Technology Karnataka (NITK), Surathkal
+# Smart Walking Cane - ME305: Mechatronic Systems
+
+An assistive mechatronic walking cane built around an ESP32 microcontroller to help visually impaired individuals navigate safely. Developed as a course project for ME305: Mechatronic Systems at the Department of Mechanical Engineering, NITK Surathkal.
+
+## Key Features
+
+- Obstacle Detection: Uses an HC-SR04 ultrasonic sensor (40 kHz) mounted near the cane tip to detect forward obstacles within 50 cm (readings outside 2 to 400 cm are filtered out).
+- Multi-Modal Alerts: Triggers three alerts together when an obstacle is within 50 cm:
+  - Auditory: Active piezo buzzer
+  - Haptic: Coin vibration motor on the handle
+  - Visual: RGB LED (Blue on boot, Green when clear, Red on alert)
+- Offline Wi-Fi Dashboard: The ESP32 creates a local Wi-Fi network named SmartCane-NITK and hosts a live dashboard at http://192.168.4.1 without needing internet.
+- GPS Telemetry: Uses a Ublox NEO-6M GPS module over UART2 (9600 baud) to stream satellite count, fix status, and coordinates to the dashboard.
+- Power Supply: Powered by two 18650 Li-ion cells in series (7.4 to 8.4 V) in a bridged 4-slot L18650X4 holder, controlled by an SPST switch and regulated to 5.0 V via an LM7805 regulator.
+
+## Pin Connections
+
+- 2x 18650 Battery Pack: Positive through SPST switch to LM7805 IN, Negative to Common GND
+- LM7805 Regulator: IN from switch, GND to Common GND, OUT to +5V power rail
+- ESP32 Dev Module: VIN to +5V rail, GND to Common GND
+- HC-SR04 Ultrasonic Sensor: VCC to +5V, GND to GND, TRIG to GPIO 5, ECHO to GPIO 18
+- NEO-6M GPS Module: VCC to +5V, GND to GND, TX to GPIO 16 (RX2), RX to GPIO 17 (TX2)
+- Active Piezo Buzzer: Positive to GPIO 19, Negative to GND
+- Coin Vibration Motor: Positive to GPIO 21, Negative to GND
+- RGB LED (Common Cathode): R, G, B to GPIO 22, 23, 25 (via 220 Ohm resistors), Cathode to GND
+
+Power Safety Note: Only 2 cells are installed in the 4-slot L18650X4 series holder, with one jumper wire bridging the two empty slots to keep the output at 7.4 to 8.4 V. Keep the SPST battery switch OFF whenever Micro-USB is plugged in.
+
+## How to Use
+
+1. Disconnect the Micro-USB cable and turn the SPST switch ON.
+2. Wait for the RGB LED to flash Blue and settle on steady Green.
+3. Connect a phone or laptop to the Wi-Fi network SmartCane-NITK.
+4. Open http://192.168.4.1 in a browser to view live distance, alert status, and GPS telemetry.
+
+## Repository Files
+
+- Smart_Walking_Cane.ino - ESP32 Arduino code for obstacle sensing, alerts, GPS parsing, and the Wi-Fi web dashboard.
+- Smart_Walking_Cane___ME305_Project.pdf - Complete ME305 project report with methodology, pin mapping, BOM, equations, circuit diagram, and test results.
+
+## Project Team (NITK Surathkal)
+
+- T Venika Chowdary (241ME258)
+- Thrisha (241ME218)
+- Vathsala V (241ME264)
+- Shreeya (241ME253)
+- Sripurna (241ME256)
